@@ -3,6 +3,7 @@
 The entry: an anonymous recursive lambda that flattens arbitrarily
 nested lists by passing itself to itself -- no name, no loop, no import.
 """
+import ast
 import os
 
 ENTRY = "print((lambda g:g(g,[1,[2,[3,4],5],6]))(lambda s,x:[y for i in x for y in(s(s,i)if isinstance(i,list)else[i])]))"
@@ -20,6 +21,12 @@ def resolve_output_path():
 
 
 def main():
+    if "\n" in ENTRY or not 1 <= len(ENTRY) <= 500:
+        raise ValueError("ENTRY must be exactly one line of 1-500 characters")
+    try:
+        ast.parse(ENTRY)
+    except SyntaxError as exc:
+        raise ValueError("ENTRY is not valid Python: %s" % exc) from exc
     path = resolve_output_path()
     try:
         directory = os.path.dirname(path)
